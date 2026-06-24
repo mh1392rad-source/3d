@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>نقاشی به سه‌بعدی حرفه‌ای</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a1a, #1a1a3e);
+            color: #fff;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            margin-bottom: 20px;
+            font-weight: 300;
+            color: #88ccff;
+            text-shadow: 0 0 30px rgba(100, 150, 255, 0.3);
+            letter-spacing: 2px;
+        }
+        .main-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            width: 100%;
+            max-width: 1400px;
+        }
+        .panel {
+            background: rgba(20, 20, 40, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            flex: 1 1 450px;
+            min-width: 320px;
+            max-width: 650px;
+        }
+        .panel h2 {
+            font-weight: 300;
+            margin-bottom: 16px;
+            color: #aaccff;
+            border-bottom: 1px solid #334;
+            padding-bottom: 12px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #drawCanvas {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #ffffff;
+            border-radius: 16px;
+            cursor: crosshair;
+            touch-action: none;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.2);
+            border: 2px solid #446;
+        }
+        .tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+            align-items: center;
+            justify-content: center;
+        }
+        .tools button,
+        .tools label {
+            background: #2a2a5a;
+            border: none;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.25s;
+            border: 1px solid #445;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tools button:hover,
+        .tools label:hover {
+            background: #3a4a8a;
+            border-color: #88bbff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(60, 100, 255, 0.3);
+        }
+        .tools input[type="file"] {
+            display: none;
+        }
+        .tools input[type="range"] {
+            width: 100px;
+            accent-color: #66aaff;
+        }
+        .color-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #1a1a3a;
+            padding: 6px 16px 6px 10px;
+            border-radius: 40px;
+            border: 1px solid #445;
+        }
+        .color-row input[type="color"] {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #6688cc;
+            border-radius: 50%;
+            padding: 2px;
+            background: transparent;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: #3a6aff;
+            border-color: #5a8aff;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background: #5a8aff !important;
+            box-shadow: 0 6px 30px rgba(60, 100, 255, 0.5);
+        }
+        #threeContainer {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #0a0a1a;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid #446;
+        }
+        #threeContainer canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+        }
+        .status {
+            margin-top: 12px;
+            padding: 10px 18px;
+            background: rgba(20, 30, 60, 0.7);
+            border-radius: 30px;
+            font-size: 14px;
+            color: #88ddff;
+            text-align: center;
+            border: 1px solid #2a4a6a;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .status .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4a8aff;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.3;
+                transform: scale(0.8);
+            }
+        }
+        .method-selector {
+            display: flex;
+            gap: 8px;
+            background: #1a1a3a;
+            padding: 4px;
+            border-radius: 30px;
+            border: 1px solid #445;
+        }
+        .method-selector button {
+            background: transparent;
+            border: none;
+            color: #aaa;
+            padding: 6px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 13px;
+        }
+        .method-selector button.active {
+            background: #3a6aff;
+            color: #fff;
+        }
+        .method-selector button:hover {
+            color: #fff;
+        }
+        @media (max-width: 700px) {
+            .panel {
+                flex: 1 1 100%;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🎨 نقاشی → سه‌بعدی حرفه‌ای</h1>
+
+    <div class="main-container">
+        <!-- پنل نقاشی -->
+        <div class="panel">
+            <h2>✏️ نقاشی / آپلود</h2>
+            <canvas id="drawCanvas" width="600" height="600"></canvas>
+            <div class="tools">
+                <button id="clearBtn">🧹 پاک‌کن</button>
+                <label for="fileInput">📁 آپلود</label>
+                <input type="file" id="fileInput" accept="image/*" />
+                <label>🖊️ ضخامت: <input type="range" id="brushSize" min="2" max="20" value="8" /></label>
+                <button id="extrudeBtn" class="btn-primary">🚀 ساخت سه‌بعدی</button>
+            </div>
+            <div class="method-selector">
+                <button class="active" data-method="extrude">اکسترود</button>
+                <button data-method="lathe">تراشکاری</button>
+            </div>
+            <div class="status" id="statusMsg">
+                <span class="dot"></span> نقاشی بکشید یا تصویر آپلود کنید
+            </div>
+        </div>
+
+        <!-- پنل سه‌بعدی -->
+        <div class="panel">
+            <h2>🧊 مدل سه‌بعدی</h2>
+            <div id="threeContainer"></div>
+            <div class="tools" style="margin-top:12px;">
+                <div class="color-row">
+                    <span>🎨 رنگ:</span>
+                    <input type="color" id="modelColor" value="#66aaff" />
+                </div>
+                <button id="autoRotateBtn">🔄 چرخش خودکار</button>
+                <button id="resetViewBtn">🎯 تنظیم دید</button>
+            </div>
+            <div class="status" id="threeStatus">
+                <span class="dot"></span> منتظر ساخت مدل...
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== کتابخانه‌ها ====== -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js">
+    </script>
+
+    <script>
+        (function() {
+            // ========== 1. تنظیمات بوم نقاشی ==========
+            const canvasEl = document.getElementById('drawCanvas');
+            const statusMsg = document.getElementById('statusMsg');
+            const threeStatus = document.getElementById('threeStatus');
+
+            const fCanvas = new fabric.Canvas(canvasEl, {
+                isDrawingMode: true,
+                backgroundColor: '#ffffff',
+                width: 600,
+                height: 600,
+            });
+
+            fCanvas.freeDrawingBrush = new fabric.PencilBrush(fCanvas);
+            fCanvas.freeDrawingBrush.color = '#000000';
+            fCanvas.freeDrawingBrush.width = 8;
+
+            document.getElementById('brushSize').addEventListener('input', function(e) {
+                fCanvas.freeDrawingBrush.width = parseInt(e.target.value);
+            });
+
+            document.getElementById('clearBtn').addEventListener('click', () => {
+                fCanvas.clear();
+                fCanvas.backgroundColor = '#ffffff';
+                fCanvas.renderAll();
+                statusMsg.innerHTML = '<span class="dot"></span> بوم پاک شد';
+            });
+
+            document.getElementById('fileInput').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    fabric.Image.fromURL(event.target.result, function(img) {
+                        const maxDim = 550;
+                        let scale = 1;
+                        if (img.width > maxDim || img.height > maxDim) {
+                            scale = Math.min(maxDim / img.width, maxDim / img.height);
+                        }
+                        img.scale(scale);
+                        img.set({
+                            left: (fCanvas.width - img.width * scale) / 2,
+                            top: (fCanvas.height - img.height * scale) / 2,
+                        });
+                        fCanvas.clear();
+                        fCanvas.backgroundColor = '#ffffff';
+                        fCanvas.add(img);
+                        fCanvas.renderAll();
+                        statusMsg.innerHTML = '<span class="dot"></span> تصویر آپلود شد';
+                    });
+                };
+                reader.readAsDataURL(file);
+                this.value = '';
+            });
+
+            // ========== 2. انتخاب روش ==========
+            let currentMethod = 'extrude';
+            document.querySelectorAll('.method-selector button').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.method-selector button').forEach(b => b.classList.remove(
+                    'active'));
+                    this.classList.add('active');
+                    currentMethod = this.dataset.method;
+                    statusMsg.innerHTML = `<span class="dot"></span> روش: ${currentMethod === 'extrude' ? 'اکسترود (برجسته‌سازی)' : 'تراشکاری (دورانی)'}`;
+                });
+            });
+
+            // ========== 3. تنظیمات Three.js ==========
+            const container = document.getElementById('threeContainer');
+            const width = container.clientWidth || 500;
+            const height = container.clientHeight || 500;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a0a1a);
+
+            const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            camera.position.set(3, 2, 4);
+            camera.lookAt(0, 0, 0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(width, height);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.08;
+            controls.autoRotate = false;
+            controls.autoRotateSpeed = 2.0;
+            controls.target.set(0, 0, 0);
+            controls.update();
+
+            // نورپردازی
+            const ambient = new THREE.AmbientLight(0x404070, 0.6);
+            scene.add(ambient);
+
+            const dirLight = new THREE.DirectionalLight(0xffeedd, 1.2);
+            dirLight.position.set(3, 5, 4);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            const fillLight = new THREE.DirectionalLight(0x4488ff, 0.5);
+            fillLight.position.set(-3, 1, -4);
+            scene.add(fillLight);
+
+            const backLight = new THREE.PointLight(0x6688ff, 0.4);
+            backLight.position.set(0, -2, 3);
+            scene.add(backLight);
+
+            // زمین
+            const planeGeo = new THREE.CircleGeometry(5, 32);
+            const planeMat = new THREE.MeshStandardMaterial({
+                color: 0x1a1a3a,
+                transparent: true,
+                opacity: 0.3,
+                side: THREE.DoubleSide,
+                roughness: 0.8,
+                metalness: 0.1,
+            });
+            const plane = new THREE.Mesh(planeGeo, planeMat);
+            plane.rotation.x = -Math.PI / 2;
+            plane.position.y = -0.9;
+            plane.receiveShadow = true;
+            scene.add(plane);
+
+            // ========== 4. متغیرهای مدل ==========
+            let currentModel = null;
+            let currentColor = '#66aaff';
+            let autoRotateEnabled = false;
+
+            // ========== 5. تابع استخراج شکل از بوم ==========
+            function extractShapeFromCanvas() {
+                return new Promise((resolve) => {
+                    const dataURL = fCanvas.toDataURL({ format: 'png', quality: 1 });
+                    const img = new Image();
+                    img.onload = function() {
+                        const scaleSize = 200;
+                        const tempCanvas = document.createElement('canvas');
+                        tempCanvas.width = scaleSize;
+                        tempCanvas.height = scaleSize;
+                        const ctx = tempCanvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, scaleSize, scaleSize);
+                        const imageData = ctx.getImageData(0, 0, scaleSize, scaleSize);
+                        const data = imageData.data;
+
+                        // جمع‌آوری نقاط مرز
+                        const points = [];
+                        const threshold = 80;
+
+                        // اسکن از چپ به راست و راست به چپ
+                        for (let y = 0; y < scaleSize; y += 2) {
+                            let found = false;
+                            for (let x = 0; x < scaleSize; x++) {
+                                const idx = (y * scaleSize + x) * 4;
+                                const brightness = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+                                if (brightness < threshold) {
+                                    const fx = (x / scaleSize) * 2 - 1;
+                                    const fy = -((y / scaleSize) * 2 - 1);
+                                    points.push({ x: fx, y: fy });
+                                    found = true;
+                                    break;
+                                }
+                            }
+                            // اسکن از راست به چپ
+                            if (found) {
+                                for (let x = scaleSize - 1; x >= 0; x--) {
+                                    const idx = (y * scaleSize + x) * 4;
+                                    const brightness = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+                                    if (brightness < threshold) {
+                                        const fx = (x / scaleSize) * 2 - 1;
+                                        const fy = -((y / scaleSize) * 2 - 1);
+                                        points.push({ x: fx, y: fy });
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+
+                        // اسکن عمودی برای نقاط بیشتر
+                        for (let x = 0; x < scaleSize; x += 2) {
+                            let found = false;
+                            for (let y = 0; y < scaleSize; y++) {
+                                const idx = (y * scaleSize + x) * 4;
+                                const brightness = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+                                if (brightness < threshold) {
+                                    const fx = (x / scaleSize) * 2 - 1;
+                                    const fy = -((y / scaleSize) * 2 - 1);
+                                    points.push({ x: fx, y: fy });
+                                    found = true;
+                                    break;
+                                }
+                            }
+                            if (found) {
+                                for (let y = scaleSize - 1; y >= 0; y--) {
+                                    const idx = (y * scaleSize + x) * 4;
+                                    const brightness = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+                                    if (brightness < threshold) {
+                                        const fx = (x / scaleSize) * 2 - 1;
+                                        const fy = -((y / scaleSize) * 2 - 1);
+                                        points.push({ x: fx, y: fy });
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+
+                        resolve(points);
+                    };
+                    img.src = dataURL;
+                });
+            }
+
+            // ========== 6. ساخت مدل با روش اکسترود ==========
+            function buildExtrude(points) {
+                if (points.length < 6) {
+                    throw new Error('نقاط کافی برای ساخت شکل وجود ندارد');
+                }
+
+                // مرتب‌سازی نقاط بر اساس زاویه
+                let cx = 0,
+                    cy = 0;
+                for (let p of points) { cx += p.x;
+                    cy += p.y; }
+                cx /= points.length;
+                cy /= points.length;
+
+                points.sort((a, b) => {
+                    return Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx);
+                });
+
+                // فیلتر کردن نقاط نزدیک
+                const filtered = [];
+                for (let i = 0; i < points.length; i++) {
+                    if (i === 0) {
+                        filtered.push(points[i]);
+                    } else {
+                        const last = filtered[filtered.length - 1];
+                        const dist = Math.sqrt((points[i].x - last.x) ** 2 + (points[i].y - last.y) ** 2);
+                        if (dist > 0.02) {
+                            filtered.push(points[i]);
+                        }
+                    }
+                }
+
+                if (filtered.length < 4) {
+                    throw new Error('نقاط کافی پس از فیلتر کردن وجود ندارد');
+                }
+
+                const shape = new THREE.Shape();
+                shape.moveTo(filtered[0].x, filtered[0].y);
+                for (let i = 1; i < filtered.length; i++) {
+                    shape.lineTo(filtered[i].x, filtered[i].y);
+                }
+                shape.closePath();
+
+                const extrudeSettings = {
+                    depth: 0.8,
+                    bevelEnabled: true,
+                    bevelSegments: 8,
+                    steps: 4,
+                    bevelSize: 0.04,
+                    bevelThickness: 0.08,
+                };
+
+                const geometry = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+                geometry.computeBoundingBox();
+                const box = geometry.boundingBox;
+                if (box) {
+                    const cx2 = (box.max.x + box.min.x) / 2;
+                    const cy2 = (box.max.y + box.min.y) / 2;
+                    const cz2 = (box.max.z + box.min.z) / 2;
+                    geometry.translate(-cx2, -cy2, -cz2);
+                }
+
+                return geometry;
+            }
+
+            // ========== 7. ساخت مدل با روش تراشکاری ==========
+            function buildLathe(points) {
+                if (points.length < 4) {
+                    throw new Error('نقاط کافی برای تراشکاری وجود ندارد');
+                }
+
+                // پیدا کردن سمت راست‌ترین و چپ‌ترین نقاط
+                let minX = Infinity,
+                    maxX = -Infinity;
+                for (let p of points) {
+                    if (p.x < minX) minX = p.x;
+                    if (p.x > maxX) maxX = p.x;
+                }
+
+                // گرفتن نقاط سمت راست (برای تراشکاری)
+                const rightPoints = [];
+                for (let p of points) {
+                    if (p.x > 0) {
+                        rightPoints.push(p);
+                    }
+                }
+
+                if (rightPoints.length < 3) {
+                    // اگر نقاط سمت راست کافی نیست، از همه نقاط استفاده کن
+                    for (let p of points) {
+                        if (p.x > -0.1) {
+                            rightPoints.push(p);
+                        }
+                    }
+                }
+
+                if (rightPoints.length < 3) {
+                    throw new Error('نقاط کافی برای تراشکاری وجود ندارد');
+                }
+
+                // مرتب‌سازی بر اساس y
+                rightPoints.sort((a, b) => a.y - b.y);
+
+                // ساخت نقاط برای LatheGeometry
+                const lathePoints = [];
+                // اضافه کردن نقطه مرکزی در پایین
+                lathePoints.push(new THREE.Vector2(0.01, -1));
+                
+                for (let p of rightPoints) {
+                    const x = Math.abs(p.x) * 0.9 + 0.1;
+                    lathePoints.push(new THREE.Vector2(x, p.y * 0.9));
+                }
+                
+                // اضافه کردن نقطه مرکزی در بالا
+                lathePoints.push(new THREE.Vector2(0.01, 1));
+
+                // اطمینان از اینکه نقاط منحصربه‌فرد هستند
+                const uniquePoints = [];
+                for (let i = 0; i < lathePoints.length; i++) {
+                    if (i === 0) {
+                        uniquePoints.push(lathePoints[i]);
+                    } else {
+                        const last = uniquePoints[uniquePoints.length - 1];
+                        const dist = Math.sqrt((lathePoints[i].x - last.x) ** 2 + (lathePoints[i].y - last.y) ** 2);
+                        if (dist > 0.01) {
+                            uniquePoints.push(lathePoints[i]);
+                        }
+                    }
+                }
+
+                if (uniquePoints.length < 3) {
+                    throw new Error('نقاط کافی برای تراشکاری وجود ندارد');
+                }
+
+                const geometry = new THREE.LatheGeometry(uniquePoints, 32);
+                geometry.computeBoundingBox();
+                const box = geometry.boundingBox;
+                if (box) {
+                    const cx2 = (box.max.x + box.min.x) / 2;
+                    const cy2 = (box.max.y + box.min.y) / 2;
+                    const cz2 = (box.max.z + box.min.z) / 2;
+                    geometry.translate(-cx2, -cy2, -cz2);
+                }
+
+                return geometry;
+            }
+
+            // ========== 8. تابع اصلی ساخت سه‌بعدی ==========
+            async function build3D() {
+                threeStatus.innerHTML = '<span class="dot"></span> ⏳ در حال پردازش...';
+
+                try {
+                    const points = await extractShapeFromCanvas();
+
+                    if (points.length < 10) {
+                        threeStatus.innerHTML = '❌ شکل پیدا نشد! نقاشی واضح بکشید.';
+                        return;
+                    }
+
+                    let geometry;
+                    if (currentMethod === 'lathe') {
+                        geometry = buildLathe(points);
+                    } else {
+                        geometry = buildExtrude(points);
+                    }
+
+                    const color = new THREE.Color(currentColor);
+                    const material = new THREE.MeshStandardMaterial({
+                        color: color,
+                        roughness: 0.25,
+                        metalness: 0.6,
+                        emissive: color.clone().multiplyScalar(0.15),
+                        emissiveIntensity: 0.15,
+                        side: THREE.DoubleSide,
+                        flatShading: false,
+                    });
+
+                    const mesh = new THREE.Mesh(geometry, material);
+                    mesh.castShadow = true;
+                    mesh.receiveShadow = true;
+                    mesh.position.y = 0.2;
+
+                    if (currentModel) {
+                        scene.remove(currentModel);
+                        if (currentModel.geometry) currentModel.geometry.dispose();
+                        if (currentModel.material) currentModel.material.dispose();
+                    }
+
+                    scene.add(mesh);
+                    currentModel = mesh;
+
+                    camera.position.set(2.5, 1.8, 3.5);
+                    controls.target.set(0, 0, 0);
+                    controls.update();
+
+                    threeStatus.innerHTML = '✅ مدل سه‌بعدی ساخته شد! 🎉';
+                    statusMsg.innerHTML = '<span class="dot"></span> مدل با موفقیت ساخته شد';
+
+                } catch (error) {
+                    console.error(error);
+                    threeStatus.innerHTML = `❌ خطا: ${error.message}`;
+                }
+            }
+
+            // ========== 9. دکمه ساخت ==========
+            document.getElementById('extrudeBtn').addEventListener('click', build3D);
+
+            // ========== 10. تغییر رنگ ==========
+            document.getElementById('modelColor').addEventListener('input', function(e) {
+                currentColor = e.target.value;
+                if (currentModel) {
+                    const color = new THREE.Color(currentColor);
+                    currentModel.material.color.set(color);
+                    currentModel.material.emissive.set(color.clone().multiplyScalar(0.15));
+                    currentModel.material.needsUpdate = true;
+                    threeStatus.innerHTML = '🎨 رنگ مدل تغییر کرد';
+                }
+            });
+
+            // ========== 11. چرخش خودکار ==========
+            document.getElementById('autoRotateBtn').addEventListener('click', function() {
+                autoRotateEnabled = !autoRotateEnabled;
+                controls.autoRotate = autoRotateEnabled;
+                this.textContent = autoRotateEnabled ? '⏸️ توقف چرخش' : '🔄 چرخش خودکار';
+                this.style.background = autoRotateEnabled ? '#4a6aff' : '#2a2a5a';
+            });
+
+            // ========== 12. تنظیم مجدد دید ==========
+            document.getElementById('resetViewBtn').addEventListener('click', function() {
+                camera.position.set(2.5, 1.8, 3.5);
+                controls.target.set(0, 0, 0);
+                controls.update();
+            });
+
+            // ========== 13. انیمیشن ==========
+            function animate() {
+                requestAnimationFrame(animate);
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // ========== 14. تغییر سایز ==========
+            function resizeRenderer() {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                if (w > 0 && h > 0) {
+                    renderer.setSize(w, h);
+                    camera.aspect = w / h;
+                    camera.updateProjectionMatrix();
+                }
+            }
+            window.addEventListener('resize', resizeRenderer);
+            setTimeout(resizeRenderer, 150);
+
+            // ========== 15. نمونه اولیه ==========
+            function createDefaultShape() {
+                const geo = new THREE.BoxGeometry(1.2, 1.2, 1.2);
+                const mat = new THREE.MeshStandardMaterial({
+                    color: 0x66aaff,
+                    roughness: 0.3,
+                    metalness: 0.5,
+                    emissive: 0x224466,
+                    emissiveIntensity: 0.1,
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                mesh.position.y = 0.2;
+                scene.add(mesh);
+                currentModel = mesh;
+                threeStatus.innerHTML = '💡 نمونه مکعب - نقاشی کنید و بسازید';
+            }
+            createDefaultShape();
+
+            console.log('🚀 همه چیز آماده است! نقاشی کنید و دکمه ساخت را بزنید.');
+        })();
+    </script>
+
+</body>
+</html>
